@@ -1,56 +1,63 @@
-# Welcome to your Expo app 👋
+# Steady — GLP-1 Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Мобильное приложение (iPhone, позже Android) для людей на Ozempic, Wegovy, Mounjaro и Zepbound:
+дневник доз и мест укола, вес, белок по фото еды (AI), вода, самочувствие, отчёт PDF для врача.
+Подписка через Apple / Google (RevenueCat).
 
-## Get started
+## Что внутри
 
-1. Install dependencies
+| Папка | Что это |
+| --- | --- |
+| `src/app/` | экраны (Expo Router): анкета, экран оплаты, вкладки «Сегодня», «Дневник», «Прогресс», «Профиль», окна добавления записей |
+| `src/lib/` | логика: хранение данных на телефоне, расчёт плана, напоминания, подписки, отчёт PDF |
+| `worker/` | маленький сервер на Cloudflare Workers: принимает фото еды, спрашивает Claude, возвращает белок и калории |
 
-   ```bash
-   npm install
-   ```
+Все данные пользователя хранятся только на телефоне. На сервер уходит лишь фото еды для оценки, и оно не сохраняется.
 
-2. Start the app
+## Бесплатно и Premium
 
-   ```bash
-   npx expo start
-   ```
+- Бесплатно: анкета, дневник доз, напоминания, вес.
+- Premium (`premium` entitlement в RevenueCat): еда по фото, белок и вода, самочувствие, графики, отчёт PDF.
+- Пока ключи RevenueCat не заданы, приложение работает в тестовом режиме и всё открыто.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Запуск для разработки
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env   # заполнить значения
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Посмотреть на iPhone можно в приложении Expo Go (отсканировать QR-код). Покупки и уведомления
+полностью работают только в сборке EAS (development или TestFlight), не в Expo Go.
 
-### Other setup steps
+## Сервер распознавания еды
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+cd worker
+npm install
+npx wrangler login
+npx wrangler secret put ANTHROPIC_API_KEY   # ключ с console.anthropic.com
+npx wrangler secret put APP_TOKEN           # любая длинная случайная строка
+npx wrangler deploy
+```
 
-## Learn more
+Адрес сервера и тот же `APP_TOKEN` записать в `.env` приложения.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Сборка и публикация (EAS)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --platform ios --profile production
+npx eas-cli@latest submit --platform ios
+```
 
-## Join the community
+Перед первой сборкой проверить `bundleIdentifier` в `app.json` (сейчас `com.steadyapp.glp1`) —
+он должен совпадать с приложением в App Store Connect.
 
-Join our community of developers creating universal apps.
+## Проверки
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm run typecheck
+npx eslint src
+```
