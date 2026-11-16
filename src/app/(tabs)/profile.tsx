@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Switch, Text, View } from 'react-native';
 
 import { Button, Card, Field, Muted, Row, Screen, Title } from '@/components/ui';
 import { WEEKDAYS } from '@/lib/dates';
-import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from '@/lib/links';
+import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL, TERMS_URL } from '@/lib/links';
 import { purchasesEnabled, restore, usePurchases } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
 import { colors } from '@/lib/theme';
@@ -76,11 +76,16 @@ export default function Profile() {
             onPress={async () => Alert.alert((await restore()) ? 'Premium restored' : 'No active subscription found')}
           />
         ) : null}
-        <Muted>Manage or cancel your subscription in iPhone Settings › Apple ID › Subscriptions.</Muted>
+        <Muted>
+          {Platform.OS === 'android'
+            ? 'Manage or cancel your subscription in Google Play › Payments & subscriptions.'
+            : 'Manage or cancel your subscription in iPhone Settings › your name › Subscriptions.'}
+        </Muted>
       </Card>
 
       <View style={{ gap: 8 }}>
         {SUPPORT_EMAIL ? <Muted>Support: {SUPPORT_EMAIL}</Muted> : null}
+        {SUPPORT_URL ? <Button kind="secondary" label="Help & Support" onPress={() => Linking.openURL(SUPPORT_URL)} /> : null}
         {PRIVACY_URL ? <Button kind="secondary" label="Privacy Policy" onPress={() => Linking.openURL(PRIVACY_URL)} /> : null}
         <Button kind="secondary" label="Terms of Use" onPress={() => Linking.openURL(TERMS_URL)} />
         <Button kind="danger" label="Delete all data" onPress={confirmDelete} />

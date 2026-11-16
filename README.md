@@ -55,6 +55,14 @@ npx eas-cli@latest submit --platform ios
 Перед первой сборкой проверить `bundleIdentifier` в `app.json` (сейчас `com.steadyapp.glp1`) —
 он должен совпадать с приложением в App Store Connect.
 
+## Страницы для App Store
+
+Тот же сервер отдаёт страницы, которые требует Apple:
+`<адрес сервера>/privacy`, `/terms`, `/support`. Адрес почты поддержки задаётся в `worker/wrangler.toml` (`SUPPORT_EMAIL`).
+Приложение берёт эти ссылки само из `EXPO_PUBLIC_FOOD_API_URL`.
+
+Иконка, скриншоты и скрипты для них лежат в `store/`.
+
 ## Проверки
 
 ```bash

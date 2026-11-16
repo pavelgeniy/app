@@ -5,10 +5,16 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 
+import { handlePage } from './pages';
+
 export interface Env {
   ANTHROPIC_API_KEY: string;
   /** Shared token the app sends in the x-app-token header, to keep strangers off the endpoint. */
   APP_TOKEN: string;
+  /** Contact address shown on the privacy, terms and support pages (wrangler.toml [vars]). */
+  SUPPORT_EMAIL?: string;
+  /** Per-device rate limit for /food, so a leaked token cannot run up the AI bill. */
+  FOOD_LIMITER?: RateLimit;
 }
 
 const MAX_IMAGE_BYTES = 4_000_000; // base64 length cap (~3 MB JPEG)
@@ -59,11 +65,20 @@ function json(body: unknown, status = 200): Response {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (request.method === 'GET') {
+      const page = handlePage(url.pathname, env.SUPPORT_EMAIL ?? '');
+      if (page) return page;
+    }
     if (request.method !== 'POST' || url.pathname !== '/food') {
       return json({ error: 'not_found' }, 404);
     }
     if (!env.APP_TOKEN || request.headers.get('x-app-token') !== env.APP_TOKEN) {
       return json({ error: 'unauthorized' }, 401);
+    }
+    if (env.FOOD_LIMITER) {
+      const who = request.headers.get('cf-connecting-ip') ?? 'unknown';
+      const { success } = await env.FOOD_LIMITER.limit({ key: who });
+      if (!success) return json({ error: 'too_many_requests' }, 429);
     }
 
     let image: string;

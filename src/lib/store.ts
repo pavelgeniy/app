@@ -17,6 +17,8 @@ type State = {
   feelings: FeelingEntry[];
   /** True once the user has seen the paywall at the end of onboarding. */
   paywallSeen: boolean;
+  /** User agreed that meal photos are sent to our server and an AI provider for estimation. */
+  aiConsent: boolean;
 };
 
 type Actions = {
@@ -29,6 +31,7 @@ type Actions = {
   addFeeling: (e: WithoutId<FeelingEntry>) => void;
   removeEntry: (kind: 'shots' | 'weights' | 'meals' | 'water' | 'feelings', id: string) => void;
   setPaywallSeen: () => void;
+  setAiConsent: (v: boolean) => void;
   deleteAllData: () => void;
 };
 
@@ -40,6 +43,7 @@ const initial: State = {
   water: [],
   feelings: [],
   paywallSeen: false,
+  aiConsent: false,
 };
 
 /**
@@ -61,6 +65,7 @@ export const useStore = create<State & Actions>()(
       removeEntry: (kind, id) =>
         set((s) => ({ [kind]: (s[kind] as { id: string }[]).filter((x) => x.id !== id) }) as Partial<State>),
       setPaywallSeen: () => set({ paywallSeen: true }),
+      setAiConsent: (aiConsent) => set({ aiConsent }),
       deleteAllData: () => set({ ...initial }),
     }),
     {

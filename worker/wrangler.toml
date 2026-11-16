@@ -6,3 +6,13 @@ compatibility_flags = ["nodejs_compat"]
 # Secrets (set once, never commit):
 #   npx wrangler secret put ANTHROPIC_API_KEY
 #   npx wrangler secret put APP_TOKEN
+
+[vars]
+# Shown on /privacy, /terms and /support. Change to your own support address.
+SUPPORT_EMAIL = "support@example.com"
+
+# At most 10 meal photos per minute from one network address.
+[[ratelimits]]
+name = "FOOD_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

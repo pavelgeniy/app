@@ -12,14 +12,36 @@ import { colors, space } from '@/lib/theme';
 import type { FoodItem } from '@/lib/types';
 
 export default function AddFood() {
-  const { profile, meals, addMeal } = useStore();
+  const { profile, meals, addMeal, aiConsent, setAiConsent } = useStore();
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState('');
   const [items, setItems] = useState<FoodItem[]>([]);
   const [note, setNote] = useState('');
 
+  /** Apple (5.1.2) and GDPR: ask once before any photo leaves the phone for AI analysis. */
+  function askConsent(): Promise<boolean> {
+    if (aiConsent) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      Alert.alert(
+        'Send photo for AI estimate?',
+        'To estimate protein and calories, your meal photo is sent to our server and analyzed by an AI model (Anthropic Claude). The photo is not stored and is not linked to you. Your other data stays on this phone.',
+        [
+          { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
+          {
+            text: 'Allow',
+            onPress: () => {
+              setAiConsent(true);
+              resolve(true);
+            },
+          },
+        ],
+      );
+    });
+  }
+
   async function pick(source: 'camera' | 'library') {
+    if (!(await askConsent())) return;
     if (source === 'camera') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) {

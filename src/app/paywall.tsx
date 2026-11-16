@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { PACKAGE_TYPE, type PurchasesPackage } from 'react-native-purchases';
 
 import { Button, Muted, Screen, Title } from '@/components/ui';
@@ -56,14 +56,14 @@ export default function Paywall() {
     const ok = await restore();
     setBusy(false);
     if (ok) close();
-    else Alert.alert('Nothing to restore', 'We could not find an active subscription for this Apple ID.');
+    else Alert.alert('Nothing to restore', `We could not find an active subscription for this ${Platform.OS === 'android' ? 'Google account' : 'Apple ID'}.`);
   }
 
   const terms =
     selected === 'annual' && annual
-      ? `${trial ? `Free for ${trial.periodNumberOfUnits} ${trial.periodUnit.toLowerCase()}s, then ` : ''}${annual.product.priceString} per year. Renews automatically. Cancel anytime in Settings at least 24 hours before the period ends.`
+      ? `${trial ? `Free for ${trial.periodNumberOfUnits} ${trial.periodUnit.toLowerCase()}s, then ` : ''}${annual.product.priceString} per year. Renews automatically. Cancel anytime in your account settings at least 24 hours before the period ends.`
       : monthly
-        ? `${monthly.product.priceString} per month. Renews automatically. Cancel anytime in Settings.`
+        ? `${monthly.product.priceString} per month. Renews automatically. Cancel anytime in your account settings.`
         : '';
 
   return (
