@@ -1,0 +1,18 @@
+name = "clearlab-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Secrets (set once, never commit):
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put APP_TOKEN
+
+[vars]
+# Shown on /privacy, /terms and /support. Change to your own support address.
+SUPPORT_EMAIL = "support@example.com"
+
+# At most 6 report scans per minute from one network address.
+[[ratelimits]]
+name = "ANALYZE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 6, period = 60 }
